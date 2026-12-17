@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Coins, Phone, ShieldCheck, UserRound } from 'lucide-react';
 import { useMember } from '@/entities/member';
 import { BackHeader } from '@/shared/ui/BackHeader';
@@ -9,6 +9,8 @@ import { RoleBadge } from '@/shared/ui/RoleBadge';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { formatDate, formatNumber, formatPhone } from '@/shared/lib/format';
 import { memberPlaceLabel } from '@/shared/constants/place';
+import { canChangeMemberRole } from '@/shared/constants/role';
+import { getRole } from '@/shared/lib/auth';
 import { RoleDialog } from './RoleDialog';
 import { StatusDialog } from './StatusDialog';
 
@@ -20,6 +22,13 @@ export function ProfileView({ memberId }: ProfileViewProps) {
   const { data, isLoading, isError } = useMember(memberId);
   const [roleOpen, setRoleOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
+  const [viewerRole, setViewerRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    setViewerRole(getRole());
+  }, []);
+
+  const canChangeRole = canChangeMemberRole(viewerRole);
 
   return (
     <div className="-mx-6 -mt-8">
@@ -107,22 +116,26 @@ export function ProfileView({ memberId }: ProfileViewProps) {
               >
                 상태 변경
               </button>
-              <button
-                type="button"
-                onClick={() => setRoleOpen(true)}
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-main-500 px-4 text-body4 font-medium text-white transition hover:bg-main-600"
-              >
-                역할 변경
-              </button>
+              {canChangeRole && (
+                <button
+                  type="button"
+                  onClick={() => setRoleOpen(true)}
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-main-500 px-4 text-body4 font-medium text-white transition hover:bg-main-600"
+                >
+                  역할 변경
+                </button>
+              )}
             </div>
 
-            <RoleDialog
-              open={roleOpen}
-              onClose={() => setRoleOpen(false)}
-              memberId={data.memberId}
-              currentRole={data.role}
-              currentPlaceId={data.placeId}
-            />
+            {canChangeRole && (
+              <RoleDialog
+                open={roleOpen}
+                onClose={() => setRoleOpen(false)}
+                memberId={data.memberId}
+                currentRole={data.role}
+                currentPlaceId={data.placeId}
+              />
+            )}
             <StatusDialog
               open={statusOpen}
               onClose={() => setStatusOpen(false)}
