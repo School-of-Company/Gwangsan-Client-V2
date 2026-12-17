@@ -5,6 +5,7 @@ import { Button } from '@zaemoru/react';
 import { Check, X } from 'lucide-react';
 import { useChangeMemberRole } from '@/entities/member';
 import {
+  isRoleChangeSubmittable,
   MEMBER_ROLE_KOR,
   MEMBER_ROLES,
   type MemberRole,
@@ -36,7 +37,10 @@ export function RoleDialog({
 
   if (!open) return null;
 
+  const submittable = isRoleChangeSubmittable(role, placeId);
+
   const handleSubmit = () => {
+    if (!submittable) return;
     mutation.mutate(
       {
         memberId,
@@ -100,7 +104,7 @@ export function RoleDialog({
               value={placeId}
               onChange={setPlaceId}
               options={placeOptions}
-              placeholder="지점 선택"
+              placeholder="지점 선택 (필수)"
             />
           </div>
         )}
@@ -119,7 +123,7 @@ export function RoleDialog({
             size="medium"
             onClick={handleSubmit}
             loading={mutation.isPending}
-            disabled={mutation.isPending}
+            disabled={mutation.isPending || !submittable}
           >
             변경
           </Button>

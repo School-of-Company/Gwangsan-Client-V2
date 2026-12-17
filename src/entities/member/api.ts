@@ -36,3 +36,17 @@ export const changeMemberStatus = (memberId: string, status: MemberStatus) =>
 
 export const adjustMemberGwangsan = (memberId: string, gwangsan: string) =>
   api.patch(`/admin/gwangsan/${memberId}`, { gwangsan }).then((r) => r.data);
+
+export interface MemberLocationPayload {
+  dongName?: string;
+  placeId?: number;
+}
+
+// 동·지점 중 바뀐 값만 보내요. 서버는 둘 다 비어 있으면 400을 내려줘요.
+export const updateMemberLocation = (
+  memberId: string,
+  payload: MemberLocationPayload,
+) =>
+  api
+    .patch(`/admin/member/${memberId}/location`, payload)
+    .then((r) => r.data);

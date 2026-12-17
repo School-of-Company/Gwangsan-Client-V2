@@ -6,6 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import axios from 'axios';
 import { toast } from 'sonner';
 import {
   adjustMemberGwangsan,
@@ -13,8 +14,11 @@ import {
   changeMemberStatus,
   getMember,
   listMembers,
+  updateMemberLocation,
+  type MemberLocationPayload,
   type MemberFilter,
 } from './api';
+import { locationErrorMessage } from './location';
 import type { MemberRole } from '@/shared/constants/role';
 import type { MemberStatus } from '@/shared/types/member';
 
@@ -94,5 +98,28 @@ export const useAdjustGwangsan = () => {
       void invalidateMembers(qc);
     },
     onError: () => toast.error('포인트 조정에 실패했어요.'),
+  });
+};
+
+export const useUpdateMemberLocation = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      memberId,
+      payload,
+    }: {
+      memberId: string;
+      payload: MemberLocationPayload;
+    }) => updateMemberLocation(memberId, payload),
+    onSuccess: () => {
+      toast.success('동·지점을 수정했어요.');
+      void invalidateMembers(qc);
+    },
+    onError: (error) =>
+      toast.error(
+        locationErrorMessage(
+          axios.isAxiosError(error) ? error.response?.status : undefined,
+        ),
+      ),
   });
 };
