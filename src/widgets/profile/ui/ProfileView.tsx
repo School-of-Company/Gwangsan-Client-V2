@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Coins, Phone, ShieldCheck, UserRound } from 'lucide-react';
-import { useMember } from '@/entities/member';
+import { resolvePlaceId, useMember } from '@/entities/member';
 import { BackHeader } from '@/shared/ui/BackHeader';
 import { Card, CardBody } from '@/shared/ui/Card';
 import { RoleBadge } from '@/shared/ui/RoleBadge';
@@ -11,6 +11,8 @@ import { formatDate, formatNumber, formatPhone } from '@/shared/lib/format';
 import { memberPlaceLabel } from '@/shared/constants/place';
 import { canChangeMemberRole } from '@/shared/constants/role';
 import { getRole } from '@/shared/lib/auth';
+import { isAdminRole } from '@/shared/config/auth';
+import { LocationDialog } from './LocationDialog';
 import { RoleDialog } from './RoleDialog';
 import { StatusDialog } from './StatusDialog';
 
@@ -21,6 +23,7 @@ interface ProfileViewProps {
 export function ProfileView({ memberId }: ProfileViewProps) {
   const { data, isLoading, isError } = useMember(memberId);
   const [roleOpen, setRoleOpen] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [viewerRole, setViewerRole] = useState<string | null>(null);
 
@@ -116,6 +119,15 @@ export function ProfileView({ memberId }: ProfileViewProps) {
               >
                 상태 변경
               </button>
+              {isAdminRole(viewerRole) && (
+                <button
+                  type="button"
+                  onClick={() => setLocationOpen(true)}
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-gray-200 bg-white px-4 text-body4 font-medium text-gray-800 transition hover:border-gray-300 hover:bg-gray-50"
+                >
+                  동·지점 수정
+                </button>
+              )}
               {canChangeRole && (
                 <button
                   type="button"
@@ -127,6 +139,15 @@ export function ProfileView({ memberId }: ProfileViewProps) {
               )}
             </div>
 
+            {isAdminRole(viewerRole) && locationOpen && (
+              <LocationDialog
+                open={locationOpen}
+                onClose={() => setLocationOpen(false)}
+                memberId={data.memberId}
+                viewerRole={viewerRole}
+                currentPlaceId={resolvePlaceId(data)}
+              />
+            )}
             {canChangeRole && (
               <RoleDialog
                 open={roleOpen}
