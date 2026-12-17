@@ -1,10 +1,11 @@
 import { api } from '@/shared/lib/api';
 import type { Member } from '@/shared/types/member';
-import { listMembers } from './api';
+import { listMembers, updateMemberLocation } from './api';
 
 jest.mock('@/shared/lib/api', () => ({
   api: {
     get: jest.fn(),
+    patch: jest.fn(),
   },
 }));
 
@@ -55,5 +56,29 @@ describe('member api', () => {
     getMock.mockResolvedValue({ data });
 
     await expect(listMembers({})).resolves.toEqual(data);
+  });
+});
+
+describe('updateMemberLocation', () => {
+  const patchMock = api.patch as jest.Mock;
+
+  beforeEach(() => patchMock.mockReset());
+
+  it('PATCHes only the given fields to the member location endpoint', async () => {
+    patchMock.mockResolvedValue({ data: undefined });
+
+    await updateMemberLocation('7', { placeId: 4 });
+    await updateMemberLocation('7', { dongName: '월곡동' });
+
+    expect(patchMock).toHaveBeenNthCalledWith(
+      1,
+      '/admin/member/7/location',
+      { placeId: 4 },
+    );
+    expect(patchMock).toHaveBeenNthCalledWith(
+      2,
+      '/admin/member/7/location',
+      { dongName: '월곡동' },
+    );
   });
 });
